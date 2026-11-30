@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pudim D'Avó — Pedidos & Cozinha</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf5e8;
+      --card: #ffffff;
+      --wood: #684226;
+      --wood-dark: #4f311b;
+      --sage: #5c827c;
+      --sage-dark: #476863;
+      --caramel: #c87a28;
+      --cream: #f7ebd2;
+      --text: #362214;
+      --muted: #7d6452;
+      --border: #e6d4b8;
+      --ok: #2e7d4f;
+      --danger: #b8443f;
+      --info: #4b728e;
+    }
+    * { box-sizing: border-box; font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+    header {
+      background: linear-gradient(135deg, var(--wood), var(--wood-dark));
+      color: #fff9ee;
+      padding: 10px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 4px solid var(--sage);
+      box-shadow: 0 4px 12px rgba(79,49,27,0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid var(--cream); background: var(--cream);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25); flex-shrink: 0;
+    }
+    .brand-fallback {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--cream); color: var(--wood);
+      display: none; align-items: center; justify-content: center;
+      font-size: 1.7rem; border: 2.5px solid var(--caramel); flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0; font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem; line-height: 1.1; color: #fff8ea;
+    }
+    .brand-sub {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 1.1px;
+      text-transform: uppercase; color: #e9d2ad; margin-top: 2px;
+    }
+
+    .mode-banner {
+      background: #f9ebd0; border-bottom: 1px solid #e4c795; color: #6d4518;
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; font-size: 0.88rem; font-weight: 700;
+    }
+    .mode-banner.sheets { background: #e3efec; border-color: #b7d2cd; color: #2f544e; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 15px; font-weight: 800;
+      cursor: pointer; font-size: 0.95rem; transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: var(--wood); color: #fff9ee; box-shadow: 0 2px 6px rgba(104,66,38,0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--wood-dark); }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-sage:hover:not(:disabled) { background: var(--sage-dark); }
+    .btn-warn { background: var(--caramel); color: #fff; }
+    .btn-outline { background: #fffdf8; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.84rem; border-radius: 9px; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin: 14px 0; background: #efe0c6; padding: 6px; border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 10px 4px; border-radius: 10px;
+      font-weight: 800; color: var(--muted); cursor: pointer; font-size: 0.88rem; transition: 0.15s;
+    }
+    @media (max-width: 480px) { .tab-btn { font-size: 0.78rem; padding: 9px 2px; } }
+    .tab-btn.active {
+      background: var(--sage); color: #fff;
+      box-shadow: 0 2px 6px rgba(92,130,124,0.3);
+    }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(104,66,38,0.06);
+    }
+    .card h2, .card h3 { font-family: "Fraunces", Georgia, serif; color: var(--wood); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.85rem; font-weight: 800; margin-bottom: 5px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-size: 1rem; background: #fffdf9; color: var(--text); margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sage); background: #fff; }
+    textarea { resize: vertical; line-height: 1.45; }
+
+    .cat-box {
+      background: #fffdf9; border: 1.5px solid var(--border); border-radius: 14px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .cat-header {
+      background: var(--cream); color: var(--wood); font-family: "Fraunces", Georgia, serif;
+      font-weight: 800; font-size: 1rem; padding: 9px 14px; border-bottom: 1px solid var(--border);
+    }
+    .prod-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px dashed var(--border); gap: 10px;
+      transition: background 0.15s;
+    }
+    .prod-row:last-child { border-bottom: none; }
+    .prod-row.selected { background: #eef6f4; }
+
+    .qty-box { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .qty-btn {
+      width: 40px; height: 40px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--wood); font-size: 1.35rem; font-weight: 800; cursor: pointer;
+    }
+    .qty-btn.plus { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .qty-val { min-width: 26px; text-align: center; font-weight: 800; font-size: 1.15rem; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .pill {
+      padding: 7px 13px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--muted);
+    }
+    .pill.active { background: var(--wood); color: #fff; border-color: var(--wood); }
+
+    .summary-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .summary-chip {
+      background: var(--cream); border: 1.5px solid #dfc395; color: var(--wood);
+      padding: 6px 12px; border-radius: 10px; font-weight: 800; font-size: 0.88rem;
+    }
+
+    .order-card { border-left: 7px solid var(--caramel); }
+    .order-card.status-em_producao { border-left-color: var(--info); }
+    .order-card.status-pronto { border-left-color: var(--sage); }
+    .order-card.status-entregue { border-left-color: #9ca3af; opacity: 0.82; }
+    .order-card.status-cancelado { border-left-color: var(--danger); opacity: 0.65; }
+
+    .badge {
+      display: inline-block; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 800; text-transform: uppercase;
+    }
+    .b-pendente { background: #fbe8c4; color: #8c4d10; }
+    .b-em_producao { background: #dceaf4; color: #2b5472; }
+    .b-pronto { background: #dceee9; color: #2d5a52; }
+    .b-entregue { background: #e5e7eb; color: #374151; }
+    .b-cancelado { background: #f9d9d7; color: #8f2924; }
+
+    .item-list { list-style: none; padding: 0; margin: 10px 0; }
+    .item-list li {
+      padding: 5px 0; font-size: 1.05rem; font-weight: 700; color: var(--wood-dark);
+      border-bottom: 1px dashed #f0e4d0;
+    }
+    .item-list li:last-child { border-bottom: none; }
+
+    .obs-box {
+      background: #fdf1e6; border: 1.5px solid #efc6a4; padding: 9px 12px;
+      border-radius: 10px; margin: 10px 0; font-size: 0.92rem; color: #8c3f12;
+      white-space: pre-wrap;
+    }
+
+    .report-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: var(--cream); border: 1.5px solid #e1c79c; border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--wood); font-family: "Fraunces", Georgia, serif; }
+    .stat-lbl { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--wood-dark); color: #fff9ee; padding: 12px 20px; border-radius: 12px;
+      font-weight: 700; z-index: 99; display: none; border: 2px solid var(--sage);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.28);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(54,34,20,0.55); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card { max-width: 480px; width: 100%; margin: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Logo Pudim D'Avó" class="brand-logo" onerror="handleLogoError(this)" />
+    <div id="logo-fallback" class="brand-fallback">🍮</div>
+    <div>
+      <h1 class="brand-title">Pudim D'Avó</h1>
+      <div class="brand-sub">Pudim Artesanal • Pedidos</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button id="btn-sound" class="btn btn-sm btn-outline" onclick="toggleSound()">🔕 Som: Off</button>
+  </div>
+</header>
+
+<div id="mode-banner" class="mode-banner">
+  <span id="mode-text">🧪 Modo Teste Local (dados salvos só neste aparelho)</span>
+  <button id="btn-open-sheets" class="btn btn-sm btn-sage" onclick="openSheetsModal()">📊 Conectar Google Planilha</button>
+</div>
+
+<!-- MODAL CONECTAR GOOGLE PLANILHA -->
+<div id="sheets-modal" class="modal-backdrop hidden">
+  <div class="card modal-card">
+    <h3 style="margin-top:0;">📊 Conectar Google Planilha</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">
+      Cole o link do <strong>App da Web</strong> (termina em <code>/exec</code>) e a senha configurada no Apps Script.
+    </p>
+    <form onsubmit="saveSheetsConfig(event)">
+      <label>URL do App da Web (Apps Script) *</label>
+      <input type="url" id="cfg-url" required placeholder="https://script.google.com/macros/s/.../exec" />
+      <label>Senha do App *</label>
+      <input type="password" id="cfg-pass" required placeholder="Ex: pudim123" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="submit" id="btn-save-sheets" class="btn btn-sage">Conectar Planilha</button>
+        <button type="button" class="btn btn-outline" onclick="closeSheetsModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="app-screen" class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('novo', this)">📝 Pedido</button>
+    <button class="tab-btn" onclick="switchTab('cozinha', this)">👨‍🍳 Cozinha <span id="badge-ativos"></span></button>
+    <button class="tab-btn" onclick="switchTab('vendas', this)">📊 Vendas</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)">⚙️ Admin</button>
+  </div>
+
+  <!-- ABA 1: LANÇAR PEDIDO -->
+  <section id="tab-novo">
+    <div class="card">
+      <h2 style="margin-top:0;">Enviar Pedido para Cozinha</h2>
+      <form onsubmit="submitOrder(event)">
+        <div class="grid-2">
+          <div>
+            <label>Cliente *</label>
+            <input type="text" id="ord-cliente" list="clientes-datalist" required placeholder="Nome do cliente ou restaurante" oninput="autoFillPhone()" />
+            <datalist id="clientes-datalist"></datalist>
+          </div>
+          <div>
+            <label>WhatsApp / Telefone (opcional)</label>
+            <input type="text" id="ord-tel" placeholder="(00) 00000-0000" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Data de Entrega / Retirada *</label>
+            <input type="date" id="ord-data" required />
+          </div>
+          <div>
+            <label>Horário (opcional)</label>
+            <input type="time" id="ord-hora" />
+          </div>
+        </div>
+
+        <label>Tipo de Recebimento</label>
+        <select id="ord-tipo">
+          <option value="Retirada">Retirada na Fábrica</option>
+          <option value="Entrega">Entrega</option>
+        </select>
+
+        <label style="margin-top:4px;">Selecione os Produtos *</label>
+        <div id="order-products-list"></div>
+
+        <label>Observações para a Cozinha (opcional)</label>
+        <textarea id="ord-obs" rows="2" placeholder="Ex: Calda extra, embalagem para presente, pedido especial..."></textarea>
+
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="ord-save-client" checked style="width:auto; margin:0;" />
+          Salvar cliente na agenda (se ainda não existir)
+        </label>
+
+        <div id="selected-total-bar" style="font-weight:800; color:var(--sage-dark); margin:10px 0 4px;">
+          Total selecionado: 0 unidade(s)
+        </div>
+
+        <button type="submit" id="btn-submit-order" class="btn btn-primary" style="width:100%; padding:14px; font-size:1.05rem; margin-top:6px;">
+          🍮 Enviar Pedido para a Cozinha
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ABA 2: PAINEL DA COZINHA -->
+  <section id="tab-cozinha" class="hidden">
+    <div class="filters">
+      <button class="pill active" onclick="setKitchenFilter('ativos', this)">🔥 Na Fila / Produção</button>
+      <button class="pill" onclick="setKitchenFilter('hoje', this)">📅 Hoje</button>
+      <button class="pill" onclick="setKitchenFilter('amanha', this)">📆 Amanhã</button>
+      <button class="pill" onclick="setKitchenFilter('concluidos', this)">✅ Prontos / Entregues</button>
+      <button class="btn btn-sm btn-outline" onclick="loadAllData(false)" style="margin-left:auto;">🔄 Atualizar</button>
+    </div>
+
+    <div class="card" style="background:#fdf8ec;">
+      <strong style="font-size:0.9rem; color:var(--wood);">📊 RESUMO PARA PRODUZIR (Pendentes + Em Produção no filtro):</strong>
+      <div id="production-summary" class="summary-bar"></div>
+    </div>
+
+    <div id="kitchen-orders-list"></div>
+  </section>
+
+  <!-- ABA 3: CONTROLE DE VENDAS NO MÊS -->
+  <section id="tab-vendas" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">📊 Controle de Vendas do Mês</h2>
+        <button class="btn btn-sm btn-sage" onclick="copyMonthReport()">📋 Copiar Resumo do Mês</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <label>Escolha o Mês (pela Data de Entrega)</label>
+          <input type="month" id="report-month" onchange="renderSalesReport()" />
+        </div>
+        <div>
+          <label>Considerar quais pedidos?</label>
+          <select id="report-scope" onchange="renderSalesReport()">
+            <option value="validos">Todos válidos (exceto cancelados)</option>
+            <option value="finalizados">Somente Prontos / Entregues</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="report-stats" class="report-stat-grid"></div>
+      <div id="report-breakdown"></div>
+    </div>
+  </section>
+
+  <!-- ABA 4: ADMINISTRAÇÃO -->
+  <section id="tab-admin" class="hidden">
+    <div id="sheets-tools-card" class="card hidden" style="background:#edf5f3; border-color:#b7d2cd;">
+      <h3 style="margin-top:0; color:#2f544e;">📊 Google Planilha Conectada</h3>
+      <p style="font-size:0.9rem; margin:6px 0 12px;">
+        A cozinha atualiza sozinha a cada 15 segundos. Use o botão abaixo para abrir o link direto no aparelho da cozinha (lá só vai pedir a senha).
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sage" onclick="copyKitchenLink()">🔗 Copiar Link para Tablet da Cozinha</button>
+        <button class="btn btn-outline" onclick="disconnectSheets()">🔌 Desconectar Planilha neste aparelho</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">🍮 Gerenciar Produtos</h3>
+        <form onsubmit="addProduct(event)">
+          <label>Categoria / Tamanho *</label>
+          <input type="text" id="prod-cat" required placeholder="Ex: Pudim 1,1 Kg ou Geladão" list="cat-datalist" />
+          <datalist id="cat-datalist">
+            <option value="Pudim 1,1 Kg">
+            <option value="Pudim 150g (Mini)">
+            <option value="Geladão">
+          </datalist>
+          <label>Sabor *</label>
+          <input type="text" id="prod-nome" required placeholder="Ex: Maracujá" />
+          <button type="submit" class="btn btn-primary">Adicionar Sabor</button>
+        </form>
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <div id="admin-products-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">👥 Clientes Salvos</h3>
+        <form onsubmit="addClient(event)">
+          <label>Nome *</label>
+          <input type="text" id="cli-nome" required placeholder="Nome ou Empresa" />
+          <label>Telefone</label>
+          <input type="text" id="cli-tel" placeholder="(00) 00000-0000" />
+          <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+        </form>
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <div id="admin-clients-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">📜 Histórico Recente de Pedidos</h3>
+      <div id="admin-history-list"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const DEFAULT_PRODS = [
+    { id: "p1", categoria: "Pudim 1,1 Kg", nome: "Tradicional", ativo: true },
+    { id: "p2", categoria: "Pudim 1,1 Kg", nome: "Chocolate Branco com Frutas Vermelhas", ativo: true },
+    { id: "p3", categoria: "Pudim 1,1 Kg", nome: "Doce de Leite Argentino", ativo: true },
+    { id: "p4", categoria: "Pudim 150g (Mini)", nome: "Tradicional", ativo: true },
+    { id: "p5", categoria: "Pudim 150g (Mini)", nome: "Chocolate Branco com Frutas Vermelhas", ativo: true },
+    { id: "p6", categoria: "Pudim 150g (Mini)", nome: "Doce de Leite Argentino", ativo: true },
+    { id: "p7", categoria: "Geladão", nome: "Pudim", ativo: true },
+    { id: "p8", categoria: "Geladão", nome: "Ninho com Nutella", ativo: true },
+    { id: "p9", categoria: "Geladão", nome: "Chocolate Branco", ativo: true },
+    { id: "p10", categoria: "Geladão", nome: "Prestígio", ativo: true }
+  ];
+
+  let isSheets = false;
+  let sheetUrl = "";
+  let sheetPass = "";
+  let produtos = [];
+  let clientes = [];
+  let pedidos = [];
+  let knownOrderIds = new Set();
+  let firstLoadDone = false;
+  let quantities = {};
+  let kitchenFilter = "ativos";
+  let soundEnabled = false;
+  let pollTimer = null;
+
+  function handleLogoError(img) {
+    if (!img.dataset.triedJpg) { img.dataset.triedJpg = "1"; img.src = "logo.jpg"; return; }
+    if (!img.dataset.triedJpeg) { img.dataset.triedJpeg = "1"; img.src = "logo.jpeg"; return; }
+    img.style.display = "none";
+    document.getElementById("logo-fallback").style.display = "inline-flex";
+  }
+
+  function uid() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("id_" + Date.now() + "_" + Math.random().toString(16).slice(2));
+  }
+
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+  }
+
+  function localDate(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatDateBR(isoDate) {
+    if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+    const [y, m, d] = isoDate.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3000);
+  }
+
+  function playBeep() {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+      osc.stop(ctx.currentTime + 0.45);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("btn-sound").textContent = soundEnabled ? "🔔 Som: On" : "🔕 Som: Off";
+    if (soundEnabled) playBeep();
+  }
+
+  function openSheetsModal(prefillUrl = "") {
+    document.getElementById("cfg-url").value = prefillUrl || localStorage.getItem("pudim_sheet_url") || "";
+    document.getElementById("cfg-pass").value = localStorage.getItem("pudim_sheet_pass") || "";
+    document.getElementById("sheets-modal").classList.remove("hidden");
+  }
+
+  function closeSheetsModal() {
+    document.getElementById("sheets-modal").classList.add("hidden");
+  }
+
+  async function sheetCall(payload, customUrl = sheetUrl, customPass = sheetPass) {
+    const res = await fetch(customUrl, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...payload, senha: customPass })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.erro || "Erro ao comunicar com a planilha.");
+    return json;
+  }
+
+  async function saveSheetsConfig(e) {
+    e.preventDefault();
+    const url = document.getElementById("cfg-url").value.trim();
+    const pass = document.getElementById("cfg-pass").value;
+    const btn = document.getElementById("btn-save-sheets");
+    btn.disabled = true;
+    btn.textContent = "Conectando...";
+
+    try {
+      const data = await sheetCall({ action: "getAll" }, url, pass);
+      localStorage.setItem("pudim_sheet_url", url);
+      localStorage.setItem("pudim_sheet_pass", pass);
+      sheetUrl = url;
+      sheetPass = pass;
+      isSheets = true;
+      closeSheetsModal();
+      applySheetsUI();
+      applyAllData(data, false);
+      startPolling();
+      showToast("📊 Planilha conectada com sucesso!");
+    } catch (err) {
+      alert("Não foi possível conectar: " + err.message + "\n\nVerifique se a URL termina em /exec, se a implantação está como 'Qualquer pessoa' e se a senha está certa.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Conectar Planilha";
+    }
+  }
+
+  function disconnectSheets() {
+    if (!confirm("Desconectar do Google Planilhas neste aparelho e voltar ao Modo Teste Local?")) return;
+    localStorage.removeItem("pudim_sheet_url");
+    localStorage.removeItem("pudim_sheet_pass");
+    location.reload();
+  }
+
+  function copyKitchenLink() {
+    const s = encodeURIComponent(sheetUrl);
+    const link = `${location.origin}${location.pathname}?s=${s}`;
+    navigator.clipboard.writeText(link).then(() => {
+      showToast("🔗 Link copiado! Envie para a cozinha (lá só vai pedir a senha).");
+    }).catch(() => {
+      prompt("Copie este link para abrir na cozinha:", link);
+    });
+  }
+
+  function applySheetsUI() {
+    document.getElementById("mode-banner").classList.add("sheets");
+    document.getElementById("mode-text").textContent = "📊 Conectado ao Google Planilhas (Salva direto na planilha)";
+    document.getElementById("btn-open-sheets").textContent = "⚙️ Config";
+    document.getElementById("sheets-tools-card").classList.remove("hidden");
+  }
+
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (isSheets) loadAllData(true);
+    }, 15000);
+  }
+
+  async function init() {
+    document.getElementById("ord-data").value = localDate(0);
+    document.getElementById("report-month").value = localDate(0).slice(0, 7);
+
+    const params = new URLSearchParams(window.location.search);
+    const linkSheet = params.get("s");
+    if (linkSheet) window.history.replaceState({}, "", window.location.pathname);
+
+    sheetUrl = localStorage.getItem("pudim_sheet_url") || "";
+    sheetPass = localStorage.getItem("pudim_sheet_pass") || "";
+
+    if (sheetUrl && sheetPass) {
+      isSheets = true;
+      applySheetsUI();
+      await loadAllData(false);
+      startPolling();
+    } else {
+      isSheets = false;
+      await loadAllData(false);
+      if (linkSheet) openSheetsModal(linkSheet);
+    }
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["novo", "cozinha", "vendas", "admin"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+    });
+    if (name === "vendas") renderSalesReport();
+  }
+
+  function getLocal(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  }
+  function setLocal(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  async function loadAllData(isBackground = false) {
+    if (isSheets) {
+      try {
+        const data = await sheetCall({ action: "getAll" });
+        applyAllData(data, isBackground);
+      } catch (err) {
+        if (!isBackground) showToast("⚠️ Erro ao atualizar: " + err.message);
+      }
+    } else {
+      let prods = getLocal("pudim_local_produtos_v2", null);
+      if (!prods) { prods = DEFAULT_PRODS; setLocal("pudim_local_produtos_v2", prods); }
+      const clis = getLocal("pudim_local_clientes", []);
+      const peds = getLocal("pudim_local_pedidos", []);
+      applyAllData({ produtos: prods, clientes: clis, pedidos: peds }, false);
+    }
+  }
+
+  function applyAllData(data, isBackground) {
+    produtos = data.produtos || [];
+    clientes = (data.clientes || []).slice().sort((a, b) => a.nome.localeCompare(b.nome));
+    pedidos = (data.pedidos || []).slice().sort((a, b) =>
+      (a.data_entrega || "").localeCompare(b.data_entrega || "") ||
+      (a.hora_entrega || "").localeCompare(b.hora_entrega || "") ||
+      (Number(a.id) - Number(b.id))
+    );
+
+    if (firstLoadDone && isBackground) {
+      const novos = pedidos.filter(p => !knownOrderIds.has(String(p.id)));
+      if (novos.length > 0) {
+        playBeep();
+        showToast(`🔔 ${novos.length} novo(s) pedido(s) na cozinha!`);
+      }
+    }
+    knownOrderIds = new Set(pedidos.map(p => String(p.id)));
+    firstLoadDone = true;
+
+    document.getElementById("clientes-datalist").innerHTML =
+      clientes.map(c => `<option value="${esc(c.nome)}">`).join("");
+    renderOrderProducts();
+    renderAdminProducts();
+    renderAdminClients();
+    renderKitchen();
+    renderAdminHistory();
+    renderSalesReport();
+  }
+
+  function autoFillPhone() {
+    const nome = document.getElementById("ord-cliente").value.trim().toLowerCase();
+    const found = clientes.find(c => c.nome.toLowerCase() === nome);
+    if (found && found.telefone) document.getElementById("ord-tel").value = found.telefone;
+  }
+
+  function changeQty(prodId, delta) {
+    const novo = Math.max(0, (quantities[prodId] || 0) + delta);
+    quantities[prodId] = novo;
+    const el = document.getElementById("qty-" + prodId);
+    if (el) el.textContent = novo;
+    const row = document.getElementById("row-" + prodId);
+    if (row) row.classList.toggle("selected", novo > 0);
+    updateSelectedTotal();
+  }
+
+  function updateSelectedTotal() {
+    const total = Object.values(quantities).reduce((s, n) => s + (n || 0), 0);
+    document.getElementById("selected-total-bar").textContent = `Total selecionado: ${total} unidade(s)`;
+  }
+
+  function renderOrderProducts() {
+    const box = document.getElementById("order-products-list");
+    const ativos = produtos.filter(p => p.ativo);
+    if (!ativos.length) {
+      box.innerHTML = `<p style="color:var(--muted);">Nenhum produto ativo. Cadastre na aba Admin.</p>`;
+      return;
+    }
+
+    const grupos = {};
+    ativos.forEach(p => {
+      const cat = p.categoria || "Outros";
+      if (!grupos[cat]) grupos[cat] = [];
+      grupos[cat].push(p);
+    });
+
+    const catIcons = { "Pudim 1,1 Kg": "🍮", "Pudim 150g (Mini)": "🧁", "Geladão": "❄️" };
+
+    box.innerHTML = Object.keys(grupos).map(cat => `
+      <div class="cat-box">
+        <div class="cat-header">${catIcons[cat] || "🍮"} ${esc(cat)}</div>
+        ${grupos[cat].map(p => {
+          const q = quantities[p.id] || 0;
+          return `
+            <div class="prod-row ${q > 0 ? "selected" : ""}" id="row-${esc(p.id)}">
+              <div><strong>${esc(p.nome)}</strong></div>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="changeQty('${esc(p.id)}', -1)">−</button>
+                <span class="qty-val" id="qty-${esc(p.id)}">${q}</span>
+                <button type="button" class="qty-btn plus" onclick="changeQty('${esc(p.id)}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+    updateSelectedTotal();
+  }
+
+  async function submitOrder(e) {
+    e.preventDefault();
+    const itensSelecionados = produtos
+      .filter(p => (quantities[p.id] || 0) > 0)
+      .map(p => ({
+        produto_id: p.id,
+        categoria: p.categoria || "Outros",
+        produto_nome: p.nome,
+        quantidade: quantities[p.id]
+      }));
+
+    if (!itensSelecionados.length) return alert("Selecione pelo menos 1 produto antes de enviar!");
+
+    const btn = document.getElementById("btn-submit-order");
+    btn.disabled = true;
+    btn.textContent = "⏳ Enviando para a cozinha...";
+
+    const pedidoPayload = {
+      cliente_nome: document.getElementById("ord-cliente").value.trim(),
+      cliente_telefone: document.getElementById("ord-tel").value.trim(),
+      tipo_recebimento: document.getElementById("ord-tipo").value,
+      data_entrega: document.getElementById("ord-data").value,
+      hora_entrega: document.getElementById("ord-hora").value,
+      observacoes: document.getElementById("ord-obs").value.trim(),
+      itens_pedido: itensSelecionados
+    };
+    const saveClient = document.getElementById("ord-save-client").checked;
+
+    try {
+      let novoId = 1;
+      if (isSheets) {
+        const res = await sheetCall({ action: "createOrder", pedido: pedidoPayload, saveClient });
+        novoId = res.id;
+        knownOrderIds.add(String(novoId));
+      } else {
+        const lista = getLocal("pudim_local_pedidos", []);
+        novoId = lista.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
+        lista.push({ ...pedidoPayload, id: novoId, status: "pendente" });
+        setLocal("pudim_local_pedidos", lista);
+        if (saveClient && !clientes.some(c => c.nome.toLowerCase() === pedidoPayload.cliente_nome.toLowerCase())) {
+          const cl = getLocal("pudim_local_clientes", []);
+          cl.push({ id: uid(), nome: pedidoPayload.cliente_nome, telefone: pedidoPayload.cliente_telefone });
+          setLocal("pudim_local_clientes", cl);
+        }
+      }
+
+      quantities = {};
+      e.target.reset();
+      document.getElementById("ord-data").value = localDate(0);
+      document.getElementById("ord-save-client").checked = true;
+      await loadAllData(false);
+      showToast(`✅ Pedido #${novoId} enviado para a cozinha!`);
+    } catch (err) {
+      alert("Erro ao enviar pedido: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🍮 Enviar Pedido para a Cozinha";
+    }
+  }
+
+  function setKitchenFilter(f, btn) {
+    kitchenFilter = f;
+    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderKitchen();
+  }
+
+  function itemLabel(it) {
+    if (it.categoria) return `${it.categoria} — ${it.produto_nome}`;
+    if (it.produto_tamanho) return `${it.produto_nome} (${it.produto_tamanho})`;
+    return it.produto_nome || "";
+  }
+
+  function renderKitchen() {
+    const hoje = localDate(0);
+    const amanha = localDate(1);
+    const ativosCount = pedidos.filter(p => p.status === "pendente" || p.status === "em_producao").length;
+    document.getElementById("badge-ativos").textContent = ativosCount ? `(${ativosCount})` : "";
+
+    let filtrados = pedidos;
+    if (kitchenFilter === "ativos") {
+      filtrados = pedidos.filter(p => p.status === "pendente" || p.status === "em_producao");
+    } else if (kitchenFilter === "hoje") {
+      filtrados = pedidos.filter(p => p.data_entrega === hoje && p.status !== "cancelado");
+    } else if (kitchenFilter === "amanha") {
+      filtrados = pedidos.filter(p => p.data_entrega === amanha && p.status !== "cancelado");
+    } else if (kitchenFilter === "concluidos") {
+      filtrados = pedidos.filter(p => p.status === "pronto" || p.status === "entregue").slice().reverse();
+    }
+
+    const resumoMap = {};
+    filtrados
+      .filter(p => p.status === "pendente" || p.status === "em_producao")
+      .forEach(p => {
+        (p.itens_pedido || []).forEach(it => {
+          const key = itemLabel(it);
+          resumoMap[key] = (resumoMap[key] || 0) + Number(it.quantidade || 0);
+        });
+      });
+
+    const keys = Object.keys(resumoMap);
+    document.getElementById("production-summary").innerHTML = keys.length
+      ? keys.map(k => `<span class="summary-chip">${resumoMap[k]}x ${esc(k)}</span>`).join("")
+      : `<span style="color:var(--muted); font-size:0.9rem;">Nenhum item pendente neste filtro.</span>`;
+
+    const listEl = document.getElementById("kitchen-orders-list");
+    if (!filtrados.length) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nenhum pedido nesta visualização.</div>`;
+      return;
+    }
+
+    const statusLabel = { pendente:"Na Fila", em_producao:"Em Produção", pronto:"Pronto", entregue:"Entregue", cancelado:"Cancelado" };
+    listEl.innerHTML = filtrados.map(p => `
+      <div class="card order-card status-${esc(p.status)}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.15rem;">#${esc(p.id)} — ${esc(p.cliente_nome)}</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin-top:2px;">
+              📅 ${esc(formatDateBR(p.data_entrega))} ${p.hora_entrega ? "às " + esc(p.hora_entrega) : ""}
+              • 📦 ${esc(p.tipo_recebimento)}
+              ${p.cliente_telefone ? " • 📱 " + esc(p.cliente_telefone) : ""}
+            </div>
+          </div>
+          <span class="badge b-${esc(p.status)}">${statusLabel[p.status] || esc(p.status)}</span>
+        </div>
+
+        <ul class="item-list">
+          ${(p.itens_pedido || []).length
+            ? p.itens_pedido.map(it => `<li>🍮 ${it.quantidade}x ${esc(itemLabel(it))}</li>`).join("")
+            : `<li>🍮 ${esc(p.resumo || "")}</li>`
+          }
+        </ul>
+
+        ${p.observacoes ? `<div class="obs-box"><strong>⚠️ Obs:</strong> ${esc(p.observacoes)}</div>` : ""}
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          ${p.status === "pendente" ? `<button class="btn btn-warn" onclick="updateStatus(${p.id}, 'em_producao')">🔥 Iniciar Produção</button>` : ""}
+          ${p.status === "em_producao" ? `<button class="btn btn-sage" onclick="updateStatus(${p.id}, 'pronto')">✅ Marcar Pronto</button>` : ""}
+          ${p.status === "pronto" ? `<button class="btn btn-primary" onclick="updateStatus(${p.id}, 'entregue')">📦 Entregue / Finalizar</button>` : ""}
+          ${p.status === "em_producao" ? `<button class="btn btn-sm btn-outline" onclick="updateStatus(${p.id}, 'pendente')">↩ Voltar p/ Fila</button>` : ""}
+          ${p.status === "pronto" ? `<button class="btn btn-sm btn-outline" onclick="updateStatus(${p.id}, 'em_producao')">↩ Voltar p/ Produção</button>` : ""}
+          ${p.status !== "cancelado" && p.status !== "entregue" ? `<button class="btn btn-sm btn-outline" style="margin-left:auto; color:var(--danger);" onclick="cancelOrder(${p.id})">Cancelar</button>` : ""}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ===== RELATÓRIO MENSAL DE VENDAS =====
+  function buildMonthlyReportData() {
+    const mes = document.getElementById("report-month").value || localDate(0).slice(0, 7);
+    const scope = document.getElementById("report-scope").value;
+
+    const pedsMes = pedidos.filter(p => {
+      const sameMonth = String(p.data_entrega || "").startsWith(mes);
+      if (!sameMonth) return false;
+      if (scope === "finalizados") return p.status === "pronto" || p.status === "entregue";
+      return p.status !== "cancelado";
+    });
+
+    const porProduto = {};
+    const porCategoria = {};
+    let totalGeral = 0;
+
+    // Preenche todos os produtos cadastrados com 0 para aparecer tudo no relatório
+    produtos.forEach(pr => {
+      const cat = pr.categoria || "Outros";
+      const key = `${cat}|||${pr.nome}`;
+      porProduto[key] = { categoria: cat, nome: pr.nome, qtd: 0 };
+      if (!porCategoria[cat]) porCategoria[cat] = 0;
+    });
+
+    pedsMes.forEach(p => {
+      (p.itens_pedido || []).forEach(it => {
+        const cat = it.categoria || "Outros";
+        const nome = it.produto_nome || "Item";
+        const q = Number(it.quantidade || 0);
+        const key = `${cat}|||${nome}`;
+        if (!porProduto[key]) porProduto[key] = { categoria: cat, nome, qtd: 0 };
+        porProduto[key].qtd += q;
+        porCategoria[cat] = (porCategoria[cat] || 0) + q;
+        totalGeral += q;
+      });
+    });
+
+    return { mes, totalPedidos: pedsMes.length, totalGeral, porCategoria, itens: Object.values(porProduto) };
+  }
+
+  function renderSalesReport() {
+    const rep = buildMonthlyReportData();
+    const cats = Object.keys(rep.porCategoria);
+
+    document.getElementById("report-stats").innerHTML = `
+      <div class="stat-box">
+        <div class="stat-num">${rep.totalPedidos}</div>
+        <div class="stat-lbl">Pedidos no Mês</div>
+      </div>
+      <div class="stat-box" style="background:#e3efec; border-color:#b7d2cd;">
+        <div class="stat-num" style="color:#2f544e;">${rep.totalGeral}</div>
+        <div class="stat-lbl">Total Unidades Vendidas</div>
+      </div>
+      ${cats.map(c => `
+        <div class="stat-box">
+          <div class="stat-num">${rep.porCategoria[c]}</div>
+          <div class="stat-lbl">${esc(c)}</div>
+        </div>
+      `).join("")}
+    `;
+
+    const grouped = {};
+    rep.itens.forEach(it => {
+      if (!grouped[it.categoria]) grouped[it.categoria] = [];
+      grouped[it.categoria].push(it);
+    });
+
+    document.getElementById("report-breakdown").innerHTML = Object.keys(grouped).map(cat => `
+      <div class="cat-box">
+        <div class="cat-header">${esc(cat)} — Total: ${rep.porCategoria[cat] || 0} unid.</div>
+        ${grouped[cat].map(it => `
+          <div class="prod-row">
+            <span><strong>${esc(it.nome)}</strong></span>
+            <span class="summary-chip">${it.qtd} unid.</span>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+  }
+
+  function copyMonthReport() {
+    const rep = buildMonthlyReportData();
+    const [ano, mes] = rep.mes.split("-");
+    let txt = `📊 *RELATÓRIO PUDIM D'AVÓ (${mes}/${ano})*\n`;
+    txt += `Pedidos: ${rep.totalPedidos} | Total vendido: ${rep.totalGeral} unid.\n\n`;
+
+    const grouped = {};
+    rep.itens.forEach(it => {
+      if (!grouped[it.categoria]) grouped[it.categoria] = [];
+      grouped[it.categoria].push(it);
+    });
+    Object.keys(grouped).forEach(cat => {
+      txt += `*${cat}* (${rep.porCategoria[cat] || 0} unid.):\n`;
+      grouped[cat].forEach(it => {
+        txt += `• ${it.nome}: ${it.qtd}\n`;
+      });
+      txt += `\n`;
+    });
+
+    navigator.clipboard.writeText(txt).then(() => {
+      showToast("📋 Resumo do mês copiado!");
+    }).catch(() => {
+      prompt("Copie o relatório do mês:", txt);
+    });
+  }
+
+  async function updateStatus(id, newStatus) {
+    try {
+      if (isSheets) {
+        showToast("⏳ Atualizando status...");
+        await sheetCall({ action: "updateStatus", id, status: newStatus });
+      } else {
+        const lista = getLocal("pudim_local_pedidos", []);
+        const idx = lista.findIndex(p => p.id === id);
+        if (idx > -1) lista[idx].status = newStatus;
+        setLocal("pudim_local_pedidos", lista);
+      }
+      await loadAllData(false);
+    } catch (err) {
+      alert("Erro ao atualizar: " + err.message);
+    }
+  }
+
+  async function cancelOrder(id) {
+    if (!confirm(`Cancelar pedido #${id}?`)) return;
+    await updateStatus(id, "cancelado");
+  }
+
+  async function addProduct(e) {
+    e.preventDefault();
+    const categoria = document.getElementById("prod-cat").value.trim();
+    const nome = document.getElementById("prod-nome").value.trim();
+    try {
+      if (isSheets) {
+        await sheetCall({ action: "addProduct", categoria, nome });
+      } else {
+        const lista = getLocal("pudim_local_produtos_v2", DEFAULT_PRODS);
+        lista.push({ id: uid(), categoria, nome, ativo: true });
+        setLocal("pudim_local_produtos_v2", lista);
+      }
+      e.target.reset();
+      await loadAllData(false);
+      showToast("Sabor adicionado!");
+    } catch (err) { alert("Erro: " + err.message); }
+  }
+
+  async function toggleProduct(id) {
+    try {
+      if (isSheets) {
+        await sheetCall({ action: "toggleProduct", id });
+      } else {
+        const lista = getLocal("pudim_local_produtos_v2", []);
+        const p = lista.find(x => x.id === id);
+        if (p) p.ativo = !p.ativo;
+        setLocal("pudim_local_produtos_v2", lista);
+      }
+      await loadAllData(false);
+    } catch (err) { alert("Erro: " + err.message); }
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm("Excluir este sabor?")) return;
+    try {
+      if (isSheets) {
+        await sheetCall({ action: "deleteProduct", id });
+      } else {
+        setLocal("pudim_local_produtos_v2", getLocal("pudim_local_produtos_v2", []).filter(x => x.id !== id));
+      }
+      await loadAllData(false);
+    } catch (err) { alert("Erro: " + err.message); }
+  }
+
+  function renderAdminProducts() {
+    document.getElementById("admin-products-list").innerHTML = produtos.map(p => `
+      <div class="prod-row" style="padding:10px 0;">
+        <div>
+          <span style="font-size:0.8rem; color:var(--muted); font-weight:800;">${esc(p.categoria)}</span><br />
+          <strong>${esc(p.nome)}</strong>
+          ${p.ativo ? "" : `<span style="color:var(--danger); font-size:0.8rem;"> [Pausado]</span>`}
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-outline" onclick="toggleProduct('${esc(p.id)}')">${p.ativo ? "Pausar" : "Ativar"}</button>
+          <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="deleteProduct('${esc(p.id)}')">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function addClient(e) {
+    e.preventDefault();
+    const nome = document.getElementById("cli-nome").value.trim();
+    const telefone = document.getElementById("cli-tel").value.trim();
+    try {
+      if (isSheets) {
+        await sheetCall({ action: "addClient", nome, telefone });
+      } else {
+        const lista = getLocal("pudim_local_clientes", []);
+        lista.push({ id: uid(), nome, telefone });
+        setLocal("pudim_local_clientes", lista);
+      }
+      e.target.reset();
+      await loadAllData(false);
+      showToast("Cliente salvo!");
+    } catch (err) { alert("Erro: " + err.message); }
+  }
+
+  async function deleteClient(id) {
+    if (!confirm("Remover cliente da agenda?")) return;
+    try {
+      if (isSheets) {
+        await sheetCall({ action: "deleteClient", id });
+      } else {
+        setLocal("pudim_local_clientes", getLocal("pudim_local_clientes", []).filter(x => x.id !== id));
+      }
+      await loadAllData(false);
+    } catch (err) { alert("Erro: " + err.message); }
+  }
+
+  function renderAdminClients() {
+    const el = document.getElementById("admin-clients-list");
+    if (!clientes.length) {
+      el.innerHTML = `<p style="color:var(--muted);">Nenhum cliente salvo ainda.</p>`;
+      return;
+    }
+    el.innerHTML = clientes.map(c => `
+      <div class="prod-row" style="padding:10px 0;">
+        <div><strong>${esc(c.nome)}</strong> <span style="color:var(--muted); font-size:0.85rem;">${esc(c.telefone || "")}</span></div>
+        <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="deleteClient('${esc(c.id)}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function renderAdminHistory() {
+    const el = document.getElementById("admin-history-list");
+    const recent = pedidos.slice().reverse().slice(0, 40);
+    if (!recent.length) {
+      el.innerHTML = `<p style="color:var(--muted);">Nenhum pedido registrado.</p>`;
+      return;
+    }
+    el.innerHTML = recent.map(p => `
+      <div class="prod-row" style="flex-wrap:wrap; padding:10px 0;">
+        <div>
+          <strong>#${esc(p.id)} ${esc(p.cliente_nome)}</strong>
+          <span style="color:var(--muted); font-size:0.85rem;"> • ${esc(formatDateBR(p.data_entrega))}</span>
+          <div style="font-size:0.85rem; color:var(--muted);">
+            ${(p.itens_pedido || []).length
+              ? p.itens_pedido.map(i => `${i.quantidade}x ${esc(itemLabel(i))}`).join(", ")
+              : esc(p.resumo || "")}
+          </div>
+        </div>
+        <span class="badge b-${esc(p.status)}">${esc(p.status)}</span>
+      </div>
+    `).join("");
+  }
+
+  init();
+</script>
+</body>
+</html>
